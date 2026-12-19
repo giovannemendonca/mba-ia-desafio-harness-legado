@@ -10,7 +10,8 @@
     "up": "node scripts/harness/up.mjs",
     "down": "node scripts/harness/down.mjs",
     "gates": "node scripts/gates/index.mjs",
-    "gates:tipo-lint": "node scripts/gates/index.mjs --only G1,G2"
+    "gates:tipo-lint": "node scripts/gates/index.mjs --only G1,G2",
+    "teste:hook": "bash scripts/harness/testa-hook.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

@@ -19,6 +19,8 @@ Porta de entrada para agentes no Balcão. Este arquivo é um índice: o detalhe 
 - Todos os gates: `npm run gates`. Sai com código 1 se algo falhar e imprime uma linha por violação: `<ID> <arquivo>`.
 - Só tipo e lint: `npm run gates:tipo-lint`.
 - O hook de pre-commit (ativado pelo `npm run up`) roda G1 e G2 antes de cada commit. Não use `--no-verify`.
+- Testar o hook: `npm run teste:hook` (tenta dois commits com problema e confere o código de saída).
+- Confira código de saída em um script de arquivo, não com `$?` na linha de comando (`docs/incidentes.md`, entrada 3).
 - G1 tipo (tsc) · G2 lint (eslint) · G3 testes unitários (vitest) · G4 `http/` sem Prisma nem repositórios · G5 `process.env` só em `config/` · G6 `services/` sem express, multer nem `http/` · G7 `openai` só em `integrations/` · G8 `web/` sem `api/` · G9 sem ciclo · G10 sem arquivo, export ou dependência sem uso.
 - R1 sem porta ou endereço fixo · R2 sem chave de API no código · R3 `console` só em `utils/logger.ts`, `main.ts` e `jobs/`.
 
