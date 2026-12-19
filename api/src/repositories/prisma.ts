@@ -1,7 +1,9 @@
 import { PrismaClient } from '@prisma/client'
-import { env } from '../config/env'
 
-export const prisma = new PrismaClient({
-  datasources: { db: { url: env.DATABASE_URL } },
-  log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-})
+// Cria o cliente do Prisma para uma URL de banco. Quem chama (container.ts, jobs/) passa a configuracao.
+export function createPrisma(databaseUrl: string, development: boolean) {
+  return new PrismaClient({
+    datasources: { db: { url: databaseUrl } },
+    log: development ? ['warn', 'error'] : ['error'],
+  })
+}

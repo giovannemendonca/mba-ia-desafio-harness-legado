@@ -6,12 +6,18 @@ export type Classification = {
   priority: TicketPriority
 }
 
+export type AiSettings = {
+  mode: 'fake' | 'openai'
+  apiKey: string
+}
+
 type TicketInput = {
   title: string
   description: string
 }
 
 const MODEL = 'gpt-4o-mini'
+const FAKE: AiSettings = { mode: 'fake', apiKey: '' }
 
 function normalize(text: string) {
   return text
@@ -47,12 +53,8 @@ export function suggestReplyFake(input: { customerName: string; title: string })
   return `Olá, ${input.customerName}! Recebemos o seu chamado "${input.title}" e a nossa equipe já está analisando.`
 }
 
-function openaiClient() {
-  return new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-}
-
-async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> {
-  const completion = await openaiClient().chat.completions.create({
+async function classifyWithOpenAI(ticket: TicketInput, apiKey: string): Promise<Classification> {
+  const completion = await new OpenAI({ apiKey }).chat.completions.create({
     model: MODEL,
     response_format: { type: 'json_object' },
     messages: [
@@ -72,16 +74,19 @@ async function classifyWithOpenAI(ticket: TicketInput): Promise<Classification> 
   return { category: data.category, priority: data.priority }
 }
 
-export async function classifyTicket(ticket: TicketInput): Promise<Classification> {
-  if (process.env.AI_MODE === 'openai') {
-    return classifyWithOpenAI(ticket)
+export async function classifyTicket(ticket: TicketInput, settings: AiSettings = FAKE): Promise<Classification> {
+  if (settings.mode === 'openai') {
+    return classifyWithOpenAI(ticket, settings.apiKey)
   }
   return classifyFake(ticket)
 }
 
-export async function suggestReply(input: { customerName: string; title: string; description: string }) {
-  if (process.env.AI_MODE === 'openai') {
-    const completion = await openaiClient().chat.completions.create({
+export async function suggestReply(
+  input: { customerName: string; title: string; description: string },
+  settings: AiSettings = FAKE,
+): Promise<string> {
+  if (settings.mode === 'openai') {
+    const completion = await new OpenAI({ apiKey: settings.apiKey }).chat.completions.create({
       model: MODEL,
       messages: [
         { role: 'system', content: 'Você é um atendente de suporte educado. Escreva uma resposta curta em português.' },

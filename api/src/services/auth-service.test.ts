@@ -1,20 +1,28 @@
 import { describe, expect, it } from 'vitest'
+import type { User } from '@prisma/client'
 import { AuthService, EmailTakenError, InvalidCredentialsError } from './auth-service'
 import { NewUser, UserRepository } from '../repositories/user-repository'
 
 class FakeUserRepository implements UserRepository {
-  users: any[] = []
+  users: User[] = []
 
   async findById(id: string) {
-    return this.users.find((u) => u.id === id) || null
+    return this.users.find((u) => u.id === id) ?? null
   }
 
   async findByEmail(email: string) {
-    return this.users.find((u) => u.email === email) || null
+    return this.users.find((u) => u.email === email) ?? null
   }
 
-  async create(data: NewUser): Promise<any> {
-    const user = { id: `u${this.users.length + 1}`, role: 'customer', createdAt: new Date(), ...data }
+  async create(data: NewUser): Promise<User> {
+    const user: User = {
+      id: `u${this.users.length + 1}`,
+      name: data.name,
+      email: data.email,
+      passwordHash: data.passwordHash,
+      role: data.role ?? 'customer',
+      createdAt: new Date(),
+    }
     this.users.push(user)
     return user
   }

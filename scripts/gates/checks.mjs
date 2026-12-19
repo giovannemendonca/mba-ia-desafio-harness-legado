@@ -123,6 +123,59 @@ function g10() {
   return out;
 }
 
+// Regras proprias (documentadas em harness/regras/). Cada uma tem um exemplo de violacao versionado.
+const isConfig = (file) => file.includes(`${path.sep}config${path.sep}`);
+const parseTs = (file) =>
+  ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+function visitAll(node, fn) {
+  if (fn(node)) return true;
+  return ts.forEachChild(node, (child) => (visitAll(child, fn) ? true : undefined)) ?? false;
+}
+
+// R1: porta ou endereco fixo no codigo (impede a segunda copia de subir). Config fica de fora.
+function r1() {
+  const ports = new Set([4000, 5173, 5432]);
+  const addr = /(localhost|127\.0\.0\.1|0\.0\.0\.0):\d{2,5}/;
+  const out = [];
+  for (const file of [...walk(API_SRC, [".ts", ".tsx"]), ...walk(WEB_SRC, [".ts", ".tsx"])]) {
+    if (isConfig(file)) continue;
+    const sf = parseTs(file);
+    const hit = visitAll(sf, (node) => {
+      if (ts.isNumericLiteral(node) && ports.has(Number(node.text))) return true;
+      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && addr.test(node.text)) return true;
+      return false;
+    });
+    if (hit) out.push({ id: "R1", file: rel(file) });
+  }
+  return out;
+}
+
+// R2: chave de API escrita no codigo (formato sk-...). Segredo nao entra no repositorio.
+function r2() {
+  const key = /\bsk-[A-Za-z0-9_-]{20,}/;
+  const dirs = [path.join(ROOT, "api", "src"), path.join(ROOT, "api", "prisma"), path.join(ROOT, "api", "test"), WEB_SRC, path.join(ROOT, "blackbox", "tests"), path.join(ROOT, "scripts")];
+  const out = [];
+  for (const dir of dirs) {
+    for (const file of walk(dir, [".ts", ".tsx", ".mjs", ".js", ".cjs", ".json", ".env", ".example"])) {
+      if (key.test(readFileSync(file, "utf8"))) out.push({ id: "R2", file: rel(file) });
+    }
+  }
+  return out;
+}
+
+// R3: console.* fora do ponto unico de log (utils/logger.ts), de main.ts e de jobs/.
+function r3() {
+  const out = [];
+  for (const file of [...walk(API_SRC, [".ts", ".tsx"]), ...walk(WEB_SRC, [".ts", ".tsx"])]) {
+    const allowed = file.endsWith(`${path.sep}utils${path.sep}logger.ts`) || file.endsWith(`${path.sep}main.ts`) || file.includes(`${path.sep}jobs${path.sep}`);
+    if (allowed) continue;
+    const sf = parseTs(file);
+    const hit = visitAll(sf, (node) => ts.isPropertyAccessExpression(node) && node.expression.getText(sf) === "console");
+    if (hit) out.push({ id: "R3", file: rel(file) });
+  }
+  return out;
+}
+
 export const checks = [
   { id: "G1", tool: "tsc", run: g1 },
   { id: "G2", tool: "eslint", run: g2 },
@@ -134,4 +187,7 @@ export const checks = [
   { id: "G8", tool: "dependency-cruiser", run: depRule("G8") },
   { id: "G9", tool: "dependency-cruiser", run: depRule("G9") },
   { id: "G10", tool: "knip", run: g10 },
+  { id: "R1", tool: "ts-ast", run: r1 },
+  { id: "R2", tool: "regex", run: r2 },
+  { id: "R3", tool: "ts-ast", run: r3 },
 ];

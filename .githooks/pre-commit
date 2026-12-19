@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Hook do Balcao (ativado pelo npm run up: core.hooksPath = .githooks).
+# Antes de cada commit roda os gates de tipo (G1: tsc em api/ e web/) e de lint (G2: eslint).
+# Se algum falhar, o commit e bloqueado e cada violacao aparece numa linha: "<ID> <arquivo>".
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Commit bloqueado: 'node' não está no PATH, então os gates não puderam rodar."
+  echo "Abra um shell com Node 22 (ex.: nvm use 22) e tente de novo."
+  exit 1
+fi
+
+if ! node scripts/gates/index.mjs --only G1,G2; then
+  echo ""
+  echo "Commit bloqueado pelos gates de tipo e lint. Corrija as linhas acima e tente de novo."
+  echo "Gates completos (inclui testes, dependencias e regras de camada): npm run gates"
+  exit 1
+fi
