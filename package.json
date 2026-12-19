@@ -7,6 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "up": "node scripts/harness/up.mjs",
+    "down": "node scripts/harness/down.mjs",
     "gates": "node scripts/gates/index.mjs",
     "gates:tipo-lint": "node scripts/gates/index.mjs --only G1,G2"
   },
