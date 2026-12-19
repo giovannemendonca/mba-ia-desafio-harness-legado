@@ -1,0 +1,2 @@
+// Exemplo de violacao da R1 (ver harness/regras/R1-portas-fixas.md): endereco e porta fixos no codigo.
+export const API_LOCAL = 'http://localhost:4000'

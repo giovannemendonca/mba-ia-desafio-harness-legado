@@ -1,0 +1,2 @@
+// Exemplo de violacao da R2 (ver harness/regras/R2-chave-no-codigo.md). A chave abaixo NAO e real.
+export const CHAVE_DE_EXEMPLO = 'sk-EXEMPLO-NAO-E-CHAVE-REAL-0000'

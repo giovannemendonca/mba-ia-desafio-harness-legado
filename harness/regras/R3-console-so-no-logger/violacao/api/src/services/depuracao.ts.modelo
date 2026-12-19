@@ -1,0 +1,5 @@
+// Exemplo de violacao da R3 (ver harness/regras/R3-console-so-no-logger.md): console de depuracao em servico.
+export function depurar(valor: number) {
+  console.log('valor', valor)
+  return valor
+}
